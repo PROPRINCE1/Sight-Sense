@@ -56,6 +56,7 @@ def hosted(tmp_path, monkeypatch):
 def test_hosted_proxy_round_trip(hosted):
     request = hosted('test-only')
     auth = {'Authorization': 'Basic ' + base64.b64encode(b'scout:test-only').decode()}
+    assert request('/api/health', Host='healthcheck.railway.app') == (200, b'{"ok":true}')
     assert request('/favicon.ico')[0] == 200
     assert request('/favicon.ico', Host='bad.invalid')[0] == 403
     assert request('/api/catalog')[0] == 401
@@ -65,10 +66,10 @@ def test_hosted_proxy_round_trip(hosted):
     csv = (PROJECT / 'web/public/rounds.csv').read_bytes().strip() + (
         b'\npractice,1,1,Ascent,13.05,Blue,defender,Alex,Jett,2026-01-01T10:00:01Z,cast,cloudburst,30,-40,,')
     upload = {'Origin': 'https://example.vercel.app', 'Content-Type': 'application/octet-stream'}
-    assert request('/api/import', csv, **auth, **upload)[0] == 403
+    assert request('/api/import', b'', **auth, **upload)[0] == 403
     upload['X-Sight-Sense-Upload'] = '1'
-    assert request('/api/import', csv, **upload)[0] == 401
-    assert request('/api/import', csv, **auth, **upload, **{'Sec-Fetch-Site':'cross-site'})[0] == 403
+    assert request('/api/import', b'', **upload)[0] == 401
+    assert request('/api/import', b'', **auth, **upload, **{'Sec-Fetch-Site':'cross-site'})[0] == 403
     assert request('/api/import', csv, **auth, **upload)[0] == 201
     status, content = request('/api/catalog', **auth)
     assert status == 200 and json.loads(content)['options'][0]['map'] == 'ascent'

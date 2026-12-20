@@ -226,9 +226,18 @@ def handler(database: Path) -> type[BaseHTTPRequestHandler]:
             self.wfile.write(payload)
 
         def do_GET(self) -> None:
+            url = urlsplit(self.path)
+            if url.path == '/api/health':
+                payload = encode({'ok': True})
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('Content-Length', str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+                return
             if not self.valid_host():
                 return self.send_error(403)
-            url = urlsplit(self.path)
             route = '/favicon.svg' if url.path == '/favicon.ico' else url.path
             if route in {'/api/catalog', '/api/scout', '/api/report'}:
                 if not self.authorized():
