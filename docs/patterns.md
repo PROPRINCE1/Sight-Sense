@@ -1,0 +1,16 @@
+# Caster regions (`grid-v1`)
+
+`src.analytics.patterns.detect(rounds, casts, cell_cm=500, min_rounds=2)` returns ranked `Finding` objects. Pass one team, competition, map and side. Apply the same player, agent, patch and series filters to both tables; an ability filter must **not** remove participation rows. Use complete series within the selected scope.
+
+### What counts
+
+- A region is a raw **caster position at use**, not a landing point or verified site. Each axis starts at `floor(cm / cell_cm) * cell_cm`; lower bounds are included, upper bounds excluded. Fixed edges can separate nearby casts. No map calibration or cross-map inference.
+- Match casts to unique player-rounds by series, session, game, round, team and player. Within player ID, agent ID, ability and exact patch, count one hit per covered round with any finite position in the cell. Retain every matching event in `Finding.events`, including later support and all source columns.
+- Start from participation, including covered zero-use rounds. Exclude other patches and false/null GRID coverage. An unlocated cast of this ability makes a possible miss unknown, but does not undo a known hit. This can bias rates upward. `excluded` counts excluded player-rounds once. Each window's `casts` counts all matching ability events on that patch, even unlocated or uncovered; `events` counts only cell support. Keep the input casts for non-spatial reporting even when no finding qualifies.
+
+### Discovery and later check
+
+1. Order distinct series by UTC `started_at` from participation. Split nearest halfway between different start times, preferring the larger earlier half on ties. Never split a series or equal starts. One start time means discovery only. Conflicting timestamps, duplicate keys, mixed scopes and orphan casts are errors.
+2. Require `min_rounds` distinct earlier hits. Freeze these cells and parameters before counting later hits. No later-only candidates or fallback rediscovery. An observed `0/n` differs from an unavailable denominator. `earlier` and `later` expose window IDs, counts and coverage; `comparison` shows later minus earlier in percentage points when possible.
+3. Require 10 eligible rounds and two eligible series per window, with hits in two earlier series. **Repeated later** also requires `min_rounds` hits across at least two later series. **Not observed later** means zero later hits with sufficient coverage. Otherwise use **Exploratory**, including patch exclusions, unknown patch/competition, visible roster changes, coverage gaps or unlocated casts. Only the filtered roster is visible. For example, `6/10` then `2/10` is `-40.0 pp`, still exploratory with one later series.
+4. Totals combine both windows. Rank by distinct supporting series, then hit rounds (both descending), then stable rule ID. The ID identifies context, cell and parameters, not a data snapshot. A different selection can change the split. These descriptive checks do not establish significance, effectiveness or future behavior.

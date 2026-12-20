@@ -1,0 +1,13 @@
+{
+  "abyss": {"scale":0.000081,"offsetX":0.5,"offsetY":0.5,"rotate":90,"patches":["13.05"],"sites":[[219,50],[200,468]]},
+  "ascent": {"scale":0.00007,"offsetX":0.813895,"offsetY":0.573242,"rotate":90,"patches":["11.00","13.05"],"sites":[[160,75],[139,406]]},
+  "corrode": {"scale":0.00007,"offsetX":0.526158,"offsetY":0.5,"rotate":90,"patches":["11.00"],"sites":[[203,99],[205,391]]},
+  "haven": {"scale":0.000075,"offsetX":1.09345,"offsetY":0.642728,"rotate":90,"patches":["11.00","12.11","13.02","13.04"],"sites":[[193,73],[202,255],[186,433]]},
+  "lotus": {"scale":0.000072,"offsetX":0.454789,"offsetY":0.917752,"rotate":0,"patches":["11.00","12.11","13.01","13.02","13.05"],"sites":[[441,164],[248,216],[56,234]]},
+  "sunset": {"scale":0.000078,"offsetX":0.5,"offsetY":0.515625,"rotate":0,"patches":["11.00","13.04"],"sites":[[420,194],[64,219]]},
+  "bind": {"scale":0.000059,"offsetX":0.576941,"offsetY":0.967566,"rotate":0,"patches":["11.00"],"sites":[[371,168],[149,142]]},
+  "icebox": {"scale":0.000072,"offsetX":0.460214,"offsetY":0.304687,"rotate":-90,"patches":["11.00"],"sites":[[373,415],[315,113]]},
+  "pearl": {"scale":0.000078,"offsetX":0.480469,"offsetY":0.916016,"rotate":0,"patches":["12.11"],"sites":[[439,159],[95,205]]},
+  "summit": {"scale":0.000075,"offsetX":0.047401,"offsetY":0.978891,"rotate":0,"patches":["13.01","13.02"],"sites":[[469,220],[68,155]]},
+  "split": {"scale":0.000078,"offsetX":0.842188,"offsetY":0.697578,"rotate":90,"patches":["13.02"],"sites":[[170,50],[166,422]]}
+}
