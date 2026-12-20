@@ -1,33 +1,74 @@
 # Sight Sense
 
-Sight Sense is a local VALORANT scouting dashboard. Compare utility casts and weapon observations by team, map, side and patch. Inspect the rounds behind a pattern or download an offline HTML brief. The React client runs on a Python server that queries a local DuckDB database. No API key or separate database service is needed.
+**VALORANT and Game Changers scouting for coaches**
 
-## First run on Windows
+Cloud9 × JetBrains Sky’s The Limit 2026 · Category 1
 
-Use **Python 3.14** with Zstandard support and **Node.js 22.12 or later in the 22.x series** with npm. These instructions use PowerShell. Open the project root, the folder containing `app.py` and `web`, and check your tools.
+Where does an opponent repeatedly use utility? Who holds the Operator at the end of the freeze phase? Sight Sense connects each answer to the rounds behind it. Coaches can compare sides and patches, inspect a single cast on the minimap and export a brief for video review.
 
-```powershell
-python --version
-node --version
-npm.cmd --version
+[Run the demo](#run-the-demo) · [Judge walkthrough](#judge-walkthrough) · [Import matches](#use-your-own-library) · [JetBrains workflow](AI_SHOWCASE.md) · [Tests](#tests)
+
+## Run the demo
+
+The app runs locally in a browser. **No account, API key, cloud subscription or GRID download is required.** The demo creates four synthetic series in a temporary, read-only library. Player names and events in this mode are invented. The Cloud9 label demonstrates self-scouting. It leaves your existing database untouched.
+
+Install **Python 3.14** with Zstandard support, **Node.js 22.12+** with npm and Git. Internet access is needed to download the project and install dependencies. If you already have the repository, open the folder containing `app.py` and skip the clone commands.
+
+```sh
+git clone https://github.com/PROPRINCE1/Sight-Sense.git
+cd Sight-Sense
 ```
 
-### 1. Install dependencies and build the dashboard
+### Windows PowerShell
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 npm.cmd --prefix web ci
 npm.cmd --prefix web run build
+.\.venv\Scripts\python.exe app.py --demo
 ```
 
-If `python` points to a different version, use `py -3.14 -m venv .venv` for the first line. These commands use the virtual environment directly, so activation is optional. The build creates `web/dist/`. Python serves that directory and the API together.
+If `python --version` shows another version, use `py -3.14 -m venv .venv` for the first command.
 
-### 2. Choose where matches live
+### macOS or Linux
 
-By default the app uses `..\stl-hackathon-2026-grid-starter\sight-sense.duckdb` beside the project. If you already have an import there, go straight to step 3.
+```sh
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+npm --prefix web ci
+npm --prefix web run build
+.venv/bin/python app.py --demo
+```
 
-To use a different library, set `STL_DATA_DIR` to the **directory** containing `sight-sense.duckdb`, outside the repository. For example, to start a separate library in your home directory, run this before launching the app or importing data.
+Open [127.0.0.1:8517](http://127.0.0.1:8517) after the terminal prints the address. Python serves the compiled React client and the API together. Keep the terminal open. **Ctrl+C** stops the server. To run the demo again, repeat only the last command for your platform.
+
+## Judge walkthrough
+
+1. **Check the evidence.** In **Utility**, select **Northstar / Ascent** and **Defense**. Look for the synthetic practice label. The lead Alarmbot pattern appears in **26 of 40 eligible rounds** across four practice series.
+2. **Inspect a cast.** The violet square marks the selected area. Zoom in, drag to pan and select a violet dot. The detail view isolates one cast. Open **Source details** to check its round and timestamp.
+3. **Verify the count.** Open **Supporting rounds** and expand a round. Compare the earlier and later matches. Multiple casts in a round can contribute only one hit to the selected pattern.
+4. **Check weapon ownership.** Switch to **Weapons**, select **Operator** and compare freeze-end holder shares. Switch to **Haven** to inspect the same question on another map.
+5. **Save the result.** Choose **Export brief** and open the downloaded HTML file offline. The brief identifies the synthetic data and includes references for review.
+
+**Tour** explains the controls in the app. To test uploads, stop the demo and start the normal server below.
+
+## Use your own library
+
+Omit `--demo` to open your persistent library. A fresh installation shows **No matches imported**. Choose **Upload rounds → Round CSV** for your own records, or follow the [authorized GRID import](#authorized-grid-import) instructions. No match database is included in Git.
+
+| Platform | Start command |
+| --- | --- |
+| Windows | `.\.venv\Scripts\python.exe app.py` |
+| macOS or Linux | `.venv/bin/python app.py` |
+
+In PyCharm, select the virtual environment interpreter, set the project root as the working directory and run `app.py`. Add `--demo` to the script parameters for the practice walkthrough.
+
+### Data directory
+
+By default the app uses `..\stl-hackathon-2026-grid-starter\sight-sense.duckdb` beside the project. If you already have an import there, the normal start command opens it.
+
+To use a different library, set `STL_DATA_DIR` to the **directory** containing `sight-sense.duckdb`, outside the repository. For example, to start a separate library in your home directory, run this in PowerShell before launching the app or importing data.
 
 ```powershell
 $env:STL_DATA_DIR = Join-Path $HOME 'SightSenseData'
@@ -35,52 +76,24 @@ $env:STL_DATA_DIR = Join-Path $HOME 'SightSenseData'
 
 Set the same value in each new PowerShell session or in your PyCharm run configuration. The app does not read `.env` automatically. Changing the directory switches libraries and leaves the previous one intact.
 
-### 3. Start the server
+On macOS or Linux use `export STL_DATA_DIR="$HOME/SightSenseData"`.
 
-```powershell
-.\.venv\Scripts\python.exe app.py
-```
-
-Open [http://127.0.0.1:8517](http://127.0.0.1:8517) and keep the terminal open. Press **Ctrl+C** to stop. The server listens only on this computer. In PyCharm, select `.venv\Scripts\python.exe` as the interpreter, run `app.py` and use the project root as the working directory.
-
-**No matches imported** is expected on a fresh install. Select **Upload rounds → Round CSV** to use your own data, or follow the [GRID import steps](#authorized-grid-import). The repository does not include a match database.
-
-## Run again
-
-From the project root, restore your custom `STL_DATA_DIR` if needed, then run the server.
-
-```powershell
-.\.venv\Scripts\python.exe app.py
-```
+### Troubleshooting
 
 | Situation | What to run or check |
 | --- | --- |
 | Port 8517 is busy | Run `.\.venv\Scripts\python.exe app.py --port 8527` and open [127.0.0.1:8527](http://127.0.0.1:8527). |
 | Missing dashboard or changed React files | Run `npm.cmd --prefix web run build` and refresh the browser. |
-| Changed dependencies | Repeat the pip install or npm ci command from step 1, then rebuild the client for npm changes. |
+| Changed dependencies | Repeat the pip install or npm ci command from the setup instructions, then rebuild the client for npm changes. |
 | Changed Python files | Stop and restart `app.py`. |
 | Previously imported matches are missing | Check the active directory with `.\.venv\Scripts\python.exe -c "from src.ingestion.sample import data_dir; print(data_dir())"`. |
 | Map shows a coordinate grid | Choose a single patch with recorded positions. Check the [local artwork files](docs/scouting-assets.md) if the grid remains. |
-
-## Host on Railway
-
-The simplest setup uses one Railway service. Python serves both the dashboard and its API. Keep licensed data local unless your agreement allows hosted processing. Start with a synthetic CSV or data you own.
-
-1. Use the repository root as the service root and Railpack as the builder. The existing `railpack.json` builds the client with Node 22. Set [`RAILPACK_PYTHON_VERSION`](https://railpack.com/languages/python/) to `3.14` for Zstandard support. Set the start command to `python app.py`. Railway provides `PORT`.
-2. Generate a public HTTPS domain. The app uses [`RAILWAY_PUBLIC_DOMAIN`](https://docs.railway.com/variables/reference) to accept requests for that host. If the value is missing, set it to the hostname without `https://` or a trailing slash.
-3. Set `SIGHT_SENSE_PASSWORD` to a long, random password in Railway's service variables. Keep it out of Git and Vercel's client build. Sign in with username `scout` and this password over HTTPS. Anyone with the password can read, export and import records.
-4. Attach a persistent volume at `/data` and use one replica. The app reads `RAILWAY_VOLUME_MOUNT_PATH` automatically. An explicit `STL_DATA_DIR` overrides it, so remove any Windows path on Railway. A fresh volume starts empty. The database on your computer stays there.
-5. Set the health check path to `/api/health`. Open that path on the Railway domain and expect `{"ok":true}`. Then open `/api/catalog` to verify sign-in and database access. An empty options list means the service needs data. Open the root page and use **Upload rounds**.
-
-### Optional Vercel frontend
-
-Set Vercel's root directory to `web`, use the Vite preset, build with `npm run build` and serve `dist`. The [external rewrite](https://vercel.com/docs/routing/rewrites) in [web/vercel.json](web/vercel.json) forwards `/api/:path*` to the same path on Railway. Update the destination hostname if the Railway domain changes. Test `/api/health` on both domains, then `/api/catalog`. HTML on the Vercel API path indicates a routing problem. A 403 from Railway means the hostname or upload request was rejected. A 401 requires sign-in.
 
 ## Authorized GRID import
 
 Review the [starter license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md) before downloading. Use these commands only if you are authorized. Keep the feeds, metadata, derived data and reports private and outside the repository. For your own CSV uploads, skip this section.
 
-Stop the server before command-line imports. Use the same data directory for every command. The downloader uses starter revision `af2355877299e99b27e247951415e6fb5a40fc82` and reuses existing files. Use a fresh directory when changing revisions.
+The examples below use PowerShell. On macOS or Linux use `.venv/bin/python` and replace `$seriesId` with a numeric ID. Stop the server before command-line imports. Use the same data directory for every command. The downloader uses starter revision `af2355877299e99b27e247951415e6fb5a40fc82` and reuses existing files. Use a fresh directory when changing revisions.
 
 ```powershell
 # Fetch the index and metadata, then list recent Cloud9 candidates.
@@ -95,7 +108,7 @@ $seriesId = Read-Host 'Series ID'
 .\.venv\Scripts\python.exe app.py
 ```
 
-For more series, repeat the download for each ID. The import command accepts several downloaded IDs separated by spaces. It skips unchanged series and can refresh a changed series. The browser uploader only adds new series.
+On macOS or Linux use the same ID for the download and import steps. For more series, repeat the download for each ID. The import command accepts several downloaded IDs separated by spaces. It skips unchanged series and can refresh a changed series. The browser uploader only adds new series.
 
 To inspect a downloaded series without importing it, run the following in the same session with the server stopped.
 
@@ -106,7 +119,7 @@ To inspect a downloaded series without importing it, run the following in the sa
 
 ## Upload rounds
 
-Use **Upload rounds** in the header or on the empty dashboard. The browser sends selected files to the server running the dashboard. It inserts a new series after validation, rejects an existing series ID and opens the new selection. No browser upload replaces an existing series.
+In normal mode, use **Upload rounds** in the header or on the empty dashboard. The browser sends selected files to the server running the dashboard. It inserts a new series after validation, rejects an existing series ID and opens the new selection. No browser upload replaces an existing series.
 
 - **Round CSV** accepts UTF-8 files up to 4 MB and 25,000 rows. Download the [template](web/public/rounds.csv) from the dialog. Give the series a unique ID of letters, numbers, hyphens or underscores. Use one game ID per map within the series, one positive round number per round and one row per event. Use the exact patch (for example `13.05`), `attacker` or `defender`, and an ISO 8601 timestamp with a time zone. Enter `x_cm` and `y_cm` in game centimetres or leave both blank.
 - **Ability landings** are optional. On a `cast` row, keep the caster position in `x_cm` and `y_cm`. If you observed the landing, enter `landing_x_cm` and `landing_y_cm` on that same row in the same coordinate system. Leave both blank on other rows. Older CSVs without these two columns still work. GRID player positions and view angles cannot establish where an ability landed.
@@ -130,18 +143,7 @@ Run from the project root after installing dependencies. The Python tests use sy
 node --experimental-strip-types --test web/tests/*.test.mjs
 ```
 
-## GitHub file checklist
-
-| Include | Contents |
-| --- | --- |
-| Root | `README.md`, `.gitignore`, `.env.example`, `app.py`, `requirements.txt`, `railpack.json`, `AI_SHOWCASE.md` |
-| Python and documentation | `src/`, `tests/`, `docs/` |
-| Web client | `web/index.html`, `web/vercel.json`, `web/package.json`, `web/package-lock.json`, `web/tsconfig.json`, `web/src/`, `web/tests/` |
-| Static files | `web/public/favicon.svg`, `web/public/rounds.csv` (blank template), `web/public/scouting/manifest.json` |
-
-**Artwork** — Check redistribution permission before including `web/public/scouting/*.png`. The [asset guide](docs/scouting-assets.md) describes the expected files and fallbacks.
-
-**Keep local** — Exclude match data, uploaded CSVs, metadata, databases, exported briefs, secrets, `.env`, `Data/`, `.venv/`, `web/node_modules/`, `web/dist/`, caches and IDE settings. The app runs without `.agents/` or `.junie/`. Review staged paths with `git diff --cached --name-only` before publishing.
+On macOS or Linux, replace the Python command with `.venv/bin/python -m pytest -q`. The [practice test](tests/test_practice.py) checks the walkthrough against a fresh database and verifies the exported report.
 
 ## Map and portrait assets
 
@@ -157,6 +159,12 @@ The local client uses [Riot’s public content catalog](https://developer.riotga
 - The server caches catalogs by database revision and compresses JSON in transit. The first visit and filter changes show a loading skeleton until the new selection arrives.
 
 - [GRID schema and feasibility](docs/grid-schema.md) · [pattern method](docs/patterns.md) · [weapon evidence](docs/weapons.md) · [JetBrains workflow](AI_SHOWCASE.md).
-- Imports validate game sessions and join round rosters before publishing `sight-sense.duckdb` in the external data directory. Each series is replaced in a transaction with its round summaries; unchanged imports are skipped. A failed refresh preserves the preceding snapshot. Audit details include parser revision, source digests and join coverage.
+- Imports validate game sessions and join round rosters before publishing `sight-sense.duckdb` in the external data directory. Each series is replaced in a transaction with its round summaries. Unchanged imports are skipped. A failed refresh preserves the preceding snapshot. Audit details include parser revision, source digests and join coverage.
 - Usage means distinct covered rounds with a recorded cast divided by covered rounds for the filtered participants. This is team usage unless narrowed to a player or agent. Repeated casts in a round do not increase the numerator. Missing coordinates affect plotted coverage, not recorded usage. Findings have their own player/agent eligibility and spatial exclusions.
-- `python -m pytest -q` uses synthetic fixtures only. `python -m src.database.benchmark` measures summary and evidence query times on 50 invented series independently of the UI. `src/demo.py` is a test/benchmark fixture, never a source for `app.py`.
+- `python -m pytest -q` uses synthetic fixtures only. `python -m src.database.benchmark` measures summary and evidence query times on 50 invented series independently of the UI. `src/demo.py` also supplies the isolated `--demo` walkthrough.
+
+## License and data
+
+The original Sight Sense code is available under the [MIT License](LICENSE). Third-party software, Riot artwork and GRID data retain their own terms. The MIT license does not grant rights to those materials. See the [artwork guide](docs/scouting-assets.md) and [GRID starter license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md).
+
+Keep private match files, databases, exports and credentials outside Git. [Optional hosting notes](docs/hosting.md) cover a separate setup for data you have permission to host.

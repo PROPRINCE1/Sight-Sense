@@ -90,7 +90,7 @@ function Workspace({catalog, uploaded, onImport}: {catalog: Catalog; uploaded?: 
     <header><div className="wrap bar"><Brand/>
       <nav aria-label="Scouting view"><button aria-pressed={!weapon} onClick={() => changeView(false)}><Layers/>Utility</button>
         <button aria-pressed={weapon} disabled={!weaponNames.length} title={!weaponNames.length ? "No weapon records in this competition" : undefined} onClick={() => changeView(true)}><ScanEye/>Weapons</button></nav>
-      <UploadRounds onImport={onImport}/>
+      {!catalog.synthetic && <UploadRounds onImport={onImport}/>}
       <button className="help" aria-label="Take a quick tour" ref={help} aria-haspopup="dialog" onClick={() => setTour(true)}><CircleHelp/><span>Tour</span></button>
       {data?.audit.length ? <a className="export" href={'/api/report?' + exportQuery} download><ArrowDownToLine/>Export brief</a> :
         <button className="export" disabled><ArrowDownToLine/>Export brief</button>}
@@ -108,7 +108,7 @@ function Workspace({catalog, uploaded, onImport}: {catalog: Catalog; uploaded?: 
             </select>
           </h1>
           <div className="sub">{own && 'Self-scout · '}{scope.competition}<span className="period">{data?.audit.length ? data.period : null}</span>
-            {(data ? data.audit.some(row => row.audit.synthetic) : catalog.synthetic) && <span className="practice" style={{visibility:data ? 'visible' : 'hidden'}}><Info/>Practice data</span>}
+            {(data ? data.audit.some(row => row.audit.synthetic) : catalog.synthetic) && <span className="practice" style={{visibility:data ? 'visible' : 'hidden'}}><Info/>Synthetic practice data</span>}
           </div>
         </div>
         <div className="actions">
