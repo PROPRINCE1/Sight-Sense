@@ -126,11 +126,11 @@ def api(path: Path, route: str, params: dict[str, str]) -> bytes:
                   weapons_first=params.get('view') == 'weapons').encode()
 
 
-def handler(database: Path) -> type[BaseHTTPRequestHandler]:
+def handler(database: Path, *, practice: bool = False) -> type[BaseHTTPRequestHandler]:
     database_lock = Lock()
     importing = Lock()
 
-    domain = os.getenv('RAILWAY_PUBLIC_DOMAIN', '').strip().lower()
+    domain = '' if practice else os.getenv('RAILWAY_PUBLIC_DOMAIN', '').strip().lower()
     password = os.getenv('SIGHT_SENSE_PASSWORD', '')
     credentials = b'Basic ' + base64.b64encode(f'scout:{password}'.encode())
 
@@ -172,6 +172,8 @@ def handler(database: Path) -> type[BaseHTTPRequestHandler]:
             self.end_headers()
 
         def do_POST(self) -> None:
+            if practice:
+                return self.send_error(403, 'Practice data is read-only.')
             url = urlsplit(self.path)
             if url.path != '/api/import':
                 return self.not_found(url.path)
@@ -284,9 +286,9 @@ def handler(database: Path) -> type[BaseHTTPRequestHandler]:
     return LocalHandler
 
 
-def serve(database: Path, port: int, host: str = '127.0.0.1') -> None:
+def serve(database: Path, port: int, host: str = '127.0.0.1', *, practice: bool = False) -> None:
     if not (DIST / 'index.html').exists():
         raise SystemExit('Build the dashboard first: inside web, run npm ci then npm run build')
-    with ThreadingHTTPServer((host, port), handler(database)) as server:
+    with ThreadingHTTPServer((host, port), handler(database, practice=practice)) as server:
         print(f'Sight Sense: http://{host}:{port}', flush=True)
         server.serve_forever()

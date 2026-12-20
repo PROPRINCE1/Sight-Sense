@@ -1,7 +1,7 @@
-# SiteSense Agent Instructions
+# Sight Sense Agent Instructions
 
 ## Mission
-Build SiteSense, an evidence-first VALORANT scouting and tactical intelligence application. Read `PROJECT_PLAN.md` before making architectural decisions.
+Build Sight Sense, an evidence-first VALORANT scouting and tactical intelligence application. Read the [canonical plan](PROJECT_PLAN.md) before making architectural decisions. Stop after the [one-series feasibility check](AI_AGENT_BOOTSTRAP_PROMPT.md) for review before building persistence or UI.
 
 ## Operating mode
 - Work in small, independently testable tasks.
@@ -16,7 +16,8 @@ Build SiteSense, an evidence-first VALORANT scouting and tactical intelligence a
 - Preserve original event, match, round, player, and team identifiers wherever available.
 - Validate ability-supplement joins and report unmatched/duplicate records.
 - Do not silently drop malformed records.
-- Keep raw GRID data and derived licensed data out of Git unless the license explicitly permits the intended distribution.
+- Read the [starter instructions](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/AGENTS.md) and license. Keep inputs, metadata and derived stores outside the project via `STL_DATA_DIR`. Use synthetic public fixtures and check staged paths before any commit.
+- Start from the VAL index and one authorized series. Match supplement `grid_event_id` only to ability `events[].id`; separate `in_grid: false`, missing maps, duplicates, rejected rows and coordinate quality. Check session validity; partial snapshots are not complete state.
 - Do not send GRID data to external AI services unless the license and provider settings permit it.
 
 ## Analytics integrity

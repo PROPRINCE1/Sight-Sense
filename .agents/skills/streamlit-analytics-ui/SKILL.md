@@ -16,6 +16,10 @@ Create a professional coaching/analyst interface. Prioritize clarity, speed, and
 - AI Scout: question interface, retrieved evidence, grounded answer, report export.
 
 ## Interaction rules
+- Lead with supported tendencies and placeables. Select a finding to highlight a region and list matching rounds, timestamps and event references. Pair density with counts, units and a legend.
+- Reuse normalized filters in charts, evidence and exports. Show hit/eligible rounds, distinct series, period and excluded coverage; distinguish unavailable from observed zero. Separate identifiable competition cohorts.
+- Offer Cloud9 self-scout only with matching data. On switch, clear stale selections and evidence; test that prior opponent rows do not survive.
+- Provide a no-key card with observed habit, supporting rounds, possible response and VOD check. Keep hypotheses separate from observations.
 - Filters must drive all relevant charts and tables consistently.
 - Show empty states when no matching data exists.
 - Show data coverage and sample sizes beside metrics.

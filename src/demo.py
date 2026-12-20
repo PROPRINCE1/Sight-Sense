@@ -1,6 +1,7 @@
 """Deterministic, entirely invented coaching scenarios. Never mixed with GRID imports."""
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from random import Random
 
 import duckdb
@@ -64,3 +65,17 @@ def demo_database(count: int = 4) -> duckdb.DuckDBPyConnection:
     for index in range(count):
         publish(db, demo_series(index))
     return db
+
+
+def create_practice_library(path: Path) -> None:
+    """Build the isolated local walkthrough using the same publisher as imports."""
+    if path.exists():
+        raise FileExistsError(path)
+    with duckdb.connect(path) as db:
+        for index in range(4):
+            sample = demo_series(index)
+            sample['rounds']['version'] = sample['rounds']['map'].map({'Ascent': '13.05', 'Haven': '13.04'})
+            # Center the invented scenarios on supported map frames.
+            for key in ('casts', 'weapons'):
+                sample[key]['y'] -= 4500
+            publish(db, sample)

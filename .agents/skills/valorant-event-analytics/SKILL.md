@@ -20,7 +20,7 @@ For ability events, calculate as supported:
 - Player, agent, ability, map, and side breakdowns.
 - Position distribution and cluster membership.
 
-A cast coordinate is not necessarily the projectile landing point or final area affected. Label it accurately.
+Prioritize verified placeable identifiers before recon, smokes, reactive stall and flashes. Label coordinates as caster position at use, never a landing point. Include unlocated casts in event counts and report plot coverage separately. Derive eligible rounds independently from participation and coverage, not from positive events.
 
 ## Operator metrics
 Before implementing, inspect weapon, inventory, kill, and position event schemas. Determine whether weapon purchase, possession, firing, and kill attribution are separately represented.
@@ -32,7 +32,7 @@ Only calculate metrics supported by the source:
 - Player position while the weapon is held or used.
 - Attack/defense and map differences.
 
-Do not infer an Operator player's identity from one purchase or one round. Include sample sizes and coverage.
+Compute each action independently. A purchase alone proves neither possession nor use. For holder share, divide distinct player/agent holder-rounds by total observed player holder-rounds; report unknown intervals. Changes across rounds are not transfers without explicit handoff evidence. A shot location does not prove a held angle; require sustained equipped-position observations. Define opening encounters independently of opening kills. Apply these gates to Odin if enabled.
 
 ## Statistical discipline
 - Distinguish counts from rates.

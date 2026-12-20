@@ -1,18 +1,18 @@
-# SiteSense Agent Pack
+# Sight Sense Agent Pack
 
-This pack contains the project plan, persistent agent instructions, and six focused Agent Skills for building SiteSense.
+This pack contains one [project plan](PROJECT_PLAN.md), [agent instructions](AGENTS.md), a [Phase 1 bootstrap](AI_AGENT_BOOTSTRAP_PROMPT.md) and nine focused engineering skills.
 
 ## Contents
 
-- `PROJECT_PLAN.md` — product definition, architecture, roadmap, quality bar, and submission checklist.
-- `AGENTS.md` — project-wide instructions for coding agents that support this file.
-- `AI_AGENT_BOOTSTRAP_PROMPT.md` — initial bounded task for Phase 1.
-- `skills/grid-data-engineering/` — GRID ingestion and schema validation.
-- `skills/valorant-event-analytics/` — match, utility, and Operator analytics.
-- `skills/tactical-pattern-detection/` — recurring pattern methodology.
-- `skills/streamlit-analytics-ui/` — dashboard and visualization implementation.
-- `skills/evidence-grounded-scouting/` — grounded AI analyst and report generation.
-- `skills/python-testing/` — testing strategy.
+- [grid-data-engineering](skills/grid-data-engineering/SKILL.md) — inspect feeds, validate ingestion and join supplements.
+- [python-testing](skills/python-testing/SKILL.md) — design synthetic fixtures and run regression checks.
+- [duckdb-analytics-performance](skills/duckdb-analytics-performance/SKILL.md) — implement round summaries, atomic refresh, query parity and profiling.
+- [valorant-event-analytics](skills/valorant-event-analytics/SKILL.md) — define utility and weapon metrics from verified actions.
+- [valorant-map-calibration](skills/valorant-map-calibration/SKILL.md) — validate asset rights and transforms before overlays.
+- [tactical-pattern-detection](skills/tactical-pattern-detection/SKILL.md) — discover candidate habits.
+- [tendency-validation](skills/tendency-validation/SKILL.md) — evaluate frozen candidates on later series.
+- [streamlit-analytics-ui](skills/streamlit-analytics-ui/SKILL.md) — build coaching cards, filters and evidence drill-downs.
+- [evidence-grounded-scouting](skills/evidence-grounded-scouting/SKILL.md) — generate evidence-backed reports and optional explanations.
 
 ## Install in PyCharm
 
@@ -40,6 +40,6 @@ Start with:
 Enable `streamlit-analytics-ui` when the data foundation is stable, and `evidence-grounded-scouting` when the evidence/query layer exists. Avoid loading every skill into every task if the agent supports selective activation.
 
 ## Important
-The skills are project-specific instructions authored for SiteSense, not external packages that automatically add code or APIs. The agent must still inspect source data and implement/test the requested functionality.
+The skills are project-specific instructions for Sight Sense, not external packages that automatically add code or APIs. The agent must still inspect source data and implement/test the requested functionality.
 
 Always re-check GRID licensing, the official hackathon rules, and JetBrains documentation before submission or data sharing.
