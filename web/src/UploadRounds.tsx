@@ -28,9 +28,12 @@ export function UploadRounds({onImport}: {onImport: (result: ImportResult) => vo
     if (!file.size || body.size > max * 1024 * 1024) return setError(`Choose a nonempty upload up to ${max} MB.`)
     setBusy(true)
     try {
-      const response = await fetch('/api/import?' + query, {method:'POST', body})
+      const response = await fetch('/api/import?' + query, {method:'POST', headers:{'X-Sight-Sense-Upload':'1'}, body})
+      if (response.status === 503) throw new Error('Check the Railway service and set SIGHT_SENSE_PASSWORD before uploading.')
+      if (response.status === 401) throw new Error('Sign in and retry the upload.')
+      if (response.status === 403) throw new Error('Upload blocked. Check the website origin and Railway domain.')
       if (response.status === 409) throw new Error('Another import is in progress. Try again shortly.')
-      if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error('Restart the local server to enable uploads.')
+      if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error(`Upload failed (HTTP ${response.status}). Check the API route and upload size.`)
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Unable to import the file.')
       dialog.current?.close()
@@ -48,7 +51,7 @@ export function UploadRounds({onImport}: {onImport: (result: ImportResult) => vo
     <dialog className="upload" ref={dialog} aria-labelledby="upload-title" onCancel={e => {if (busy) e.preventDefault()}}>
       <button type="button" className="close" aria-label="Close upload" disabled={busy} onClick={() => dialog.current?.close()}><X/></button>
       <h2 id="upload-title">Upload rounds</h2>
-      <p className="note">Files stay on this computer. Each upload adds a new series. Existing series are protected.</p>
+      <p className="note">Files go to the dashboard server. Each upload adds a new series. Existing series are protected.</p>
       <div className="switch">{['Round CSV','GRID series'].map((label,i) =>
         <button key={label} disabled={busy} aria-pressed={grid === !!i} onClick={() => {setGrid(!!i); setError('')}}>{label}</button>)}</div>
       <form key={String(grid)} onSubmit={submit}>

@@ -35,7 +35,14 @@ export function useData<T>(url: string): {data?: T; error?: string} {
   useEffect(() => {
     const controller = new AbortController()
     fetch(url, {signal: controller.signal}).then(async response => {
-      if (!response.ok) throw new Error('Check the local database and reload the page.')
+      if (response.status === 401) throw new Error('Sign in as scout with the dashboard password, then reload.')
+      if (response.status === 403) throw new Error('The API rejected this host. Check the Railway public domain.')
+      if (response.status === 503) throw new Error('API unavailable. Check the Railway service and SIGHT_SENSE_PASSWORD.')
+      if (response.status === 400) throw new Error('Unable to load this selection. Check the imported database and filters.')
+      if (!response.ok) throw new Error(`Request to ${url.split('?')[0]} failed (HTTP ${response.status}). Check the API route.`)
+      if (!response.headers.get('content-type')?.includes('application/json')) {
+        throw new Error('Expected JSON. Check the Vercel /api rewrite and the Railway URL.')
+      }
       const data = await response.json()
       if (!controller.signal.aborted) setResult({url, data})
     }).catch(error => {
