@@ -1,6 +1,9 @@
-"""Loopback HTTP boundary for the compiled React client."""
+"""HTTP boundary for the local dashboard and its hosted API."""
 
+import base64
 import gzip
+import hmac
+import os
 import json
 import mimetypes
 from dataclasses import asdict, fields, replace
@@ -127,7 +130,35 @@ def handler(database: Path) -> type[BaseHTTPRequestHandler]:
     database_lock = Lock()
     importing = Lock()
 
+    domain = os.getenv('RAILWAY_PUBLIC_DOMAIN', '').strip().lower()
+    password = os.getenv('SIGHT_SENSE_PASSWORD', '')
+    credentials = b'Basic ' + base64.b64encode(f'scout:{password}'.encode())
+
     class LocalHandler(BaseHTTPRequestHandler):
+        def valid_host(self) -> bool:
+            host = self.headers.get('Host', '').lower()
+            if domain:
+                return host in {domain, f'{domain}:443'}
+            return host.partition(':')[0] in {'127.0.0.1', 'localhost'}
+
+        def authorized(self) -> bool:
+            if not domain:
+                return True
+            if not password:
+                # A fresh installation can display an empty library before setup.
+                if self.command == 'GET' and urlsplit(self.path).path == '/api/catalog' and not database.exists():
+                    return True
+                self.send_error(503, 'Set SIGHT_SENSE_PASSWORD on Railway to enable the library.')
+                return False
+            if hmac.compare_digest(self.headers.get('Authorization', '').encode(), credentials):
+                return True
+            self.send_response(401)
+            self.send_header('WWW-Authenticate', 'Basic realm="Sight Sense", charset="UTF-8"')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return False
+
         def log_request(self, code='-', size='-'):
             pass  # Do not write licensed filter values to logs.
 
@@ -146,10 +177,19 @@ def handler(database: Path) -> type[BaseHTTPRequestHandler]:
                 return self.not_found(url.path)
             host = self.headers.get('Host')
             port = self.server.server_port
-            if (host not in {f'localhost:{port}', f'127.0.0.1:{port}'}
-                    or self.headers.get('Origin') != f'http://{host}'
-                    or self.headers.get('Content-Type') != 'application/octet-stream'):
+            origin = self.headers.get('Origin', '')
+            if domain:
+                # The browser talks to its own origin through the Vercel rewrite.
+                # Cross-origin scripts cannot send this header without CORS preflight.
+                trusted = (self.valid_host() and origin.startswith('https://')
+                           and self.headers.get('X-Sight-Sense-Upload') == '1'
+                           and self.headers.get('Sec-Fetch-Site', 'same-origin') == 'same-origin')
+            else:
+                trusted = host in {f'localhost:{port}', f'127.0.0.1:{port}'} and origin == f'http://{host}'
+            if not trusted or self.headers.get('Content-Type') != 'application/octet-stream':
                 return self.send_error(403)
+            if not self.authorized():
+                return
             if self.headers.get('Transfer-Encoding') or len(self.headers.get_all('Content-Length', [])) != 1:
                 return self.send_error(411)
             if not importing.acquire(blocking=False):
@@ -186,12 +226,13 @@ def handler(database: Path) -> type[BaseHTTPRequestHandler]:
             self.wfile.write(payload)
 
         def do_GET(self) -> None:
-            host = self.headers.get('Host', '').partition(':')[0]
-            if host not in {'localhost', '127.0.0.1'}:
+            if not self.valid_host():
                 return self.send_error(403)
             url = urlsplit(self.path)
             route = '/favicon.svg' if url.path == '/favicon.ico' else url.path
             if route in {'/api/catalog', '/api/scout', '/api/report'}:
+                if not self.authorized():
+                    return
                 try:
                     params = {k: v[0] for k, v in parse_qs(url.query, max_num_fields=24).items()}
                     with database_lock:

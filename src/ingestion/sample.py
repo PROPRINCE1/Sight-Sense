@@ -16,7 +16,7 @@ METADATA = ("characters", "games", "players", "rosters", "teams", "tournaments")
 
 
 def data_dir() -> Path:
-    root = Path(os.environ.get("STL_DATA_DIR", PROJECT.parent / REPOSITORY)).resolve()
+    root = Path(os.getenv("STL_DATA_DIR") or os.getenv("RAILWAY_VOLUME_MOUNT_PATH") or PROJECT.parent / REPOSITORY).resolve()
     if root.is_relative_to(PROJECT):
         raise ValueError("Choose an STL_DATA_DIR outside the project")
     return root
