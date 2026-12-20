@@ -234,9 +234,9 @@ def handler(database: Path) -> type[BaseHTTPRequestHandler]:
     return LocalHandler
 
 
-def serve(database: Path, port: int) -> None:
+def serve(database: Path, port: int, host: str = '127.0.0.1') -> None:
     if not (DIST / 'index.html').exists():
         raise SystemExit('Build the dashboard first: inside web, run npm ci then npm run build')
-    with ThreadingHTTPServer(('127.0.0.1', port), handler(database)) as server:
-        print(f'Sight Sense: http://127.0.0.1:{port}', flush=True)
+    with ThreadingHTTPServer((host, port), handler(database)) as server:
+        print(f'Sight Sense: http://{host}:{port}', flush=True)
         server.serve_forever()
